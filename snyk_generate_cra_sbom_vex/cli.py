@@ -205,6 +205,18 @@ def build_parser() -> argparse.ArgumentParser:
             "(CycloneDX output only)."
         ),
     )
+    enrichment.add_argument(
+        "--enrich-packages",
+        action="store_true",
+        help=(
+            "Fill in a supplier and a vcs URL for npm, PyPI, Maven, NuGet and Go "
+            "components from the Snyk package API: the supplier is the owner of "
+            "the package's source repository (e.g. its GitHub organisation), not "
+            "necessarily the legal publisher. One API call per unique package; "
+            "existing values, including a POM supplier from --enrich-maven, are "
+            "kept (CycloneDX output only)."
+        ),
+    )
 
     product.add_argument(
         "--dependency-completeness",

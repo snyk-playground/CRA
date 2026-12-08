@@ -116,6 +116,7 @@ class RunConfig:
     product: ProductMetadata = ProductMetadata()
     cra_strict: bool = False
     enrich_maven: bool = False
+    enrich_packages: bool = False
     dependency_completeness: str = "unknown"
 
 
@@ -195,5 +196,6 @@ def build_config(args: argparse.Namespace) -> RunConfig:
         product=product,
         cra_strict=cra_strict,
         enrich_maven=bool(getattr(args, "enrich_maven", False)),
+        enrich_packages=bool(getattr(args, "enrich_packages", False)),
         dependency_completeness=getattr(args, "dependency_completeness", "unknown"),
     )

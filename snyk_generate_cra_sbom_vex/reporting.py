@@ -9,6 +9,7 @@ from typing import List, Sequence, Tuple
 
 from .resolvers.base import ResolvedProject
 from .enrich import EnrichResult
+from .package_enrich import PackageEnrichResult
 from .sbom import MergeResult, SbomFetchResult
 from .vex import VexBuildResult
 from .writers import WriteResult
@@ -116,4 +117,13 @@ def render_enrich_summary(result: "EnrichResult") -> str:
         f"Maven Central enrichment: {result.hashed}/{result.component_count} component(s) hashed, "
         f"{result.supplier} given a supplier, across {result.unique_artifacts} unique artifact(s); "
         f"{result.not_found} had no jar on Central, {result.skipped_non_maven} non-Maven component(s) skipped."
+    )
+
+
+def render_package_enrich_summary(result: "PackageEnrichResult") -> str:
+    return (
+        f"Package API enrichment: {result.supplier}/{result.component_count} component(s) given a supplier, "
+        f"{result.vcs} given a vcs URL, across {result.unique_packages} unique package(s); "
+        f"{result.not_found} unknown to the API, {result.failed} lookup(s) failed, "
+        f"{result.unsupported} component(s) of an unsupported type skipped."
     )
