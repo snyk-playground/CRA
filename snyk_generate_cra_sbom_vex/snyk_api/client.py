@@ -32,6 +32,11 @@ relying on them long-term.
                                                                   (list, paginated)
   - GET /v1/org/{org}/project/{project}/ignores                  (get; legacy
         v1 API, not JSON:API -- no envelope, no ?version=)
+  - GET /rest/orgs/{org}/ecosystems/{ecosystem}/packages/{name}  (get; package
+        metadata for npm, pypi, maven, nuget and golang. Confirmed 2026-12-08:
+        the name must be one percent-encoded path segment (@scope/pkg as
+        %40scope%2Fpkg, Maven as group:artifact), NuGet names only match
+        lower-cased, and an unknown package is a 404)
 Confirmed against the live OpenAPI spec at
 https://api.snyk.io/rest/openapi/{api-version} while building issue/ignore support: the REST issues endpoint's `attributes.ignored` is only
 a boolean, and its `relationships.ignore` is an opaque
@@ -307,3 +312,17 @@ class SnykClient:
         list is a normal, not an error, state.
         """
         return self._get_v1(f"/v1/org/{org_id}/project/{project_id}/ignores") or {}
+
+    # -- packages -----------------------------------------------------
+
+    def get_package(self, org_id: str, ecosystem: str, name: str) -> Optional[Dict[str, Any]]:
+        """A package's metadata attributes, or None when the API doesn't know it.
+
+        `name` is sent as a single path segment, every reserved character
+        escaped, so scoped npm names and Go module paths reach the API intact.
+        """
+        quoted = urllib.parse.quote(name, safe="")
+        resource = self._get_resource(f"/rest/orgs/{org_id}/ecosystems/{ecosystem}/packages/{quoted}")
+        if resource is None:
+            return None
+        return resource.get("attributes") or {}

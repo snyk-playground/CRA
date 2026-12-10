@@ -22,7 +22,7 @@ import sys
 from pathlib import Path
 from typing import List, Optional
 
-from snyk_generate_cra_sbom_vex import cli, config, cra_check, discovery, enrich, logging_setup, reporting, sbom, vex, writers
+from snyk_generate_cra_sbom_vex import cli, config, cra_check, discovery, enrich, logging_setup, package_enrich, reporting, sbom, vex, writers
 from snyk_generate_cra_sbom_vex.errors import SnykCraSbomVexError
 from snyk_generate_cra_sbom_vex.snyk_api.client import SnykClient
 
@@ -130,6 +130,19 @@ def main(argv: Optional[List[str]] = None) -> int:
     if run_config.enrich_maven and merge_result.document is not None:
         enrich_result = enrich.enrich_maven_components(merge_result.document, show_progress=True)
         print(reporting.render_enrich_summary(enrich_result), flush=True)
+
+    if run_config.enrich_packages and merge_result.document is not None:
+        # Package metadata is public, so any org the run reads SBOMs from will do.
+        lookup_org = next((p.org_id for p in projects if p.in_scope), None)
+        if lookup_org is None:
+            logger.warning("package enrichment: no in-scope project, so no org to look packages up in")
+        else:
+            package_result = package_enrich.enrich_from_package_api(
+                merge_result.document,
+                lambda ecosystem, name: client.get_package(lookup_org, ecosystem, name),
+                show_progress=True,
+            )
+            print(reporting.render_package_enrich_summary(package_result), flush=True)
 
     vex_result = vex.derive_vex(client, fetch_results, merge_result, run_config.generate_vex, show_progress=True)
     if vex_result.skipped_reason:
