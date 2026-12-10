@@ -207,8 +207,10 @@ def build_parser() -> argparse.ArgumentParser:
     )
     enrichment.add_argument(
         "--enrich-packages",
-        action="store_true",
+        action=argparse.BooleanOptionalAction,
+        default=True,
         help=(
+            "On by default; --no-enrich-packages turns it off. "
             "Fill in a supplier and a vcs URL for npm, PyPI, Maven, NuGet and Go "
             "components from the Snyk package API: the supplier is the owner of "
             "the package's source repository (e.g. its GitHub organisation), not "

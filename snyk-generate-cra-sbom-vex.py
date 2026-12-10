@@ -135,7 +135,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         # Package metadata is public, so any org the run reads SBOMs from will do.
         lookup_org = next((p.org_id for p in projects if p.in_scope), None)
         if lookup_org is None:
-            logger.warning("--enrich-packages: no in-scope project, so no org to look packages up in")
+            logger.warning("package enrichment: no in-scope project, so no org to look packages up in")
         else:
             package_result = package_enrich.enrich_from_package_api(
                 merge_result.document,

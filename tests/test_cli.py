@@ -84,6 +84,13 @@ class ParseArgsTests(unittest.TestCase):
             cli.parse_args(["--org", "A", "--sbom-format", "bogus"])
         self.assertEqual(ctx.exception.code, 2)
 
+    def test_enrich_packages_on_by_default(self):
+        self.assertTrue(cli.parse_args(["--org", "A"]).enrich_packages)
+
+    def test_no_enrich_packages_turns_it_off(self):
+        args = cli.parse_args(["--org", "A", "--no-enrich-packages"])
+        self.assertFalse(args.enrich_packages)
+
     def test_token_flag(self):
         args = cli.parse_args(["--org", "A", "--token", "secret-token"])
         self.assertEqual(args.token, "secret-token")
